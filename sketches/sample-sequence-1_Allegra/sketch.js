@@ -13,6 +13,29 @@ queue.src = new URL("./SVG_hotdog/queue.svg", import.meta.url).href
 const oignonClair = new Image()
 oignonClair.src = new URL("./SVG_hotdog/oigon clair.svg", import.meta.url).href
 
+const oignonFonce = new Image()
+oignonFonce.src = new URL("./SVG_hotdog/oignon foncé.svg", import.meta.url).href
+
+const leg = new Image()
+leg.src = new URL("./SVG_hotdog/legs.svg", import.meta.url).href
+
+const ketchup = new Image()
+ketchup.src = new URL("./SVG_hotdog/Ketchup.svg", import.meta.url).href
+
+const casesDuUn = [
+	[1, 5],
+	[2, 4],
+	[2, 5],
+	[3, 3],
+	[3, 5],
+	[4, 5],
+	[5, 5],
+	[6, 5],
+	//[6, 4],
+	//[6, 6],
+
+]
+
 // setup grille
 const oignons = []
 const lignes = 10
@@ -20,6 +43,7 @@ const colonnes = 10
 const tailleCase = 50
 const decalageMax = 10
 const echelleOignon = 1
+const densiteOignons = 0.25
 
 for (let ligne = 0; ligne < lignes; ligne++) {
 	for (let colonne = 0; colonne < colonnes; colonne++) {
@@ -29,6 +53,13 @@ for (let ligne = 0; ligne < lignes; ligne++) {
 		oignons.push({
 			ligne,
 			colonne,
+			/////
+			peutChanger: casesDuUn.some(
+				([ligneDuUn, colonneDuUn]) =>
+					ligneDuUn === ligne && colonneDuUn === colonne
+			),
+			activee: false,
+			visibleAuHasard: Math.random() < densiteOignons,
 			x: (colonne + 0.5) * tailleCase + decalageX,
 			y: (ligne + 0.5) * tailleCase + decalageY
 		})
@@ -41,8 +72,9 @@ run(update)
 function update() {
 	const x = canvas.width / 2 - 100
 	const y = canvas.height / 2 - 40
+	placerSVG(leg, x - 270, y - 120, 1)
 	//pain
-	ctx.fillStyle = "#e9bb4f"
+	ctx.fillStyle = "#eec354"
 	ctx.beginPath()
 	ctx.roundRect(x - 200, y - 300, 700, 800, 200)
 	ctx.fill()
@@ -50,28 +82,44 @@ function update() {
 	placerSVG(queue, x + 75, y + 580, 1.8)
 
 	///saucisse
-	ctx.fillStyle = "#c03547"
+	ctx.fillStyle = "#A83535"
 	ctx.beginPath()
 	ctx.roundRect(x, y - 400, 300, 1000, 300)
 	ctx.fill()
 
+	placerSVG(ketchup, x - 50, y - 200, 1)
 	/// ??
 	const grilleX = x - 100
-	const grilleY = y - 25
+	const grilleY = y - 100
 	const demiLargeur = oignonClair.naturalWidth * echelleOignon / 2
 	const demiHauteur = oignonClair.naturalHeight * echelleOignon / 2
-
+	////
 	for (const oignon of oignons) {
+		if (!oignon.peutChanger && !oignon.visibleAuHasard) continue
+		const centreX = grilleX + oignon.x
+		const centreY = grilleY + oignon.y
+
+		const sourisDessus = input.hasStarted()
+			&& Math.abs(input.getX() - centreX) < demiLargeur
+			&& Math.abs(input.getY() - centreY) < demiHauteur
+
+		if (sourisDessus && oignon.peutChanger) {
+			oignon.activee = true
+		}
+
+		const image = oignon.activee ? oignonFonce : oignonClair
+
 		placerSVG(
-			oignonClair,
-			grilleX + oignon.x - demiLargeur,
-			grilleY + oignon.y - demiHauteur,
+			image,
+			centreX - demiLargeur,
+			centreY - demiHauteur,
 			echelleOignon
 		)
+		///////
 	}
-	////
 
-	placerSVG(tete, x - 125, y - 450, 1.7)
+	placerSVG(tete, x - 125, y - 650, 1.7)
+
 
 }
 // foncion pur placer les svg avec paramêttres
