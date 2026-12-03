@@ -22,6 +22,12 @@ leg.src = new URL("./SVG_hotdog/legs.svg", import.meta.url).href
 const ketchup = new Image()
 ketchup.src = new URL("./SVG_hotdog/Ketchup.svg", import.meta.url).href
 
+const pain = new Image()
+pain.src = new URL("./SVG_hotdog/Pain.svg", import.meta.url).href
+
+const saucisse = new Image()
+saucisse.src = new URL("./SVG_hotdog/saucisse.svg", import.meta.url).href
+
 const casesDuUn = [
 	[1, 5],
 	[2, 4],
@@ -74,20 +80,22 @@ function update() {
 	const y = canvas.height / 2 - 40
 	placerSVG(leg, x - 270, y - 120, 1)
 	//pain
-	ctx.fillStyle = "#eec354"
-	ctx.beginPath()
-	ctx.roundRect(x - 200, y - 300, 700, 800, 200)
-	ctx.fill()
+	placerSVG(pain, x - 200, y - 300, 1)
+	// ctx.fillStyle = "#eec354"
+	// ctx.beginPath()
+	// ctx.roundRect(x - 200, y - 300, 700, 800, 200)
+	// ctx.fill()
 
-	placerSVG(queue, x + 75, y + 580, 1.8)
+	placerSVG(queue, x + 50, y + 580, 1)
 
 	///saucisse
-	ctx.fillStyle = "#A83535"
-	ctx.beginPath()
-	ctx.roundRect(x, y - 400, 300, 1000, 300)
-	ctx.fill()
+	placerSVG(saucisse, x, y - 400, 1)
+	// ctx.fillStyle = "#A83535"
+	// ctx.beginPath()
+	// ctx.roundRect(x, y - 400, 300, 1000, 300)
+	// ctx.fill()
 
-	placerSVG(ketchup, x - 50, y - 200, 1)
+	//placerSVG(ketchup, x - 50, y - 200, 1)
 	/// ??
 	const grilleX = x - 100
 	const grilleY = y - 100
@@ -118,7 +126,7 @@ function update() {
 		///////
 	}
 
-	placerSVG(tete, x - 125, y - 650, 1.7)
+	placerSVG(tete, x - 120, y - 650, 1)
 
 
 }
