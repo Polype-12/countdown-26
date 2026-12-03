@@ -44,23 +44,23 @@ const saucisse = new Image()
 saucisse.src = new URL("./SVG/saucisse.svg", import.meta.url).href
 
 //setup grille 
-const afficherGrille = true
+const afficherGrille = false
 const lignes = 7
 const colonnes = 6
 const tailleCase = 150
 
 // bicuits activables
 const casesActivables = [
-  [1, 7],
-  [1, 6],
-  [2, 8],
-  [2, 5],
-  [3, 8],
-  [3, 5],
-  [4, 8],
-  [4, 5],
-  [5, 6],
-  [5, 7],
+  [1, 2],
+  [1, 3],
+  [2, 1],
+  [2, 4],
+  [3, 1],
+  [3, 4],
+  [4, 1],
+  [4, 4],
+  [5, 2],
+  [5, 3],
 ]
 
 const amandes = [amande1, amande2, amande3, amande4]
@@ -96,7 +96,7 @@ function update() {
   const y = canvas.height / 2
   placerSVG(plate1, x - 1600, y - 400, 1.5)
   placerSVG(plate2, x + 500, y - 1200, 1.5)
-  placerSVG(plate3, x, y, 2)
+  placerSVG(plate3, x - 250, y + 165, 1.65)
   placerSVG(couteau, x + 1000, y + 200, 1.2)
   placerSVG(saucisse, x - 1400, y - 370, 1)
   //////
@@ -134,7 +134,7 @@ function update() {
       biscuit.images[biscuit.etape],
       centreX + biscuit.decalageX,
       centreY + biscuit.decalageY,
-      0.77
+      0.79
     )
 
   }
