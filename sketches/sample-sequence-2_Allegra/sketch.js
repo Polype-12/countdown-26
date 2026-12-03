@@ -4,120 +4,141 @@ import { Spring } from "countdown-utils"
 const { renderer, input, math, run, finish, } = createEngine()
 const { ctx, canvas } = renderer
 
-//dessin du buisson
+const arbre = new Image()
+arbre.src = new URL("./SVG_fruit/arbre.svg", import.meta.url).href
+
+const tronc = new Image()
+tronc.src = new URL("./SVG_fruit/tronc.svg", import.meta.url).href
+
+const fruit1 = new Image()
+fruit1.src = new URL("./SVG_fruit/fruit_1.svg", import.meta.url).href
+
+const fruit2 = new Image()
+fruit2.src = new URL("./SVG_fruit/fruit_2.svg", import.meta.url).href
+
+const fruit3 = new Image()
+fruit3.src = new URL("./SVG_fruit/fruit_3.svg", import.meta.url).href
+
+const imagesFruits = [fruit1, fruit2, fruit3];
+await Promise.all([arbre, tronc, ...imagesFruits].map((image) => image.decode()));
+
 const centerX = canvas.width / 2;
 const centerY = canvas.height / 2;
-const radius_1 = 500;
-const radius_2 = 400;
 const radius_3 = 40;
 
+// Le feuillage et le tronc partagent la même échelle.
+const hauteurComposition = 960;
+const echelle = Math.min(canvas.width / arbre.naturalWidth, canvas.height / hauteurComposition) * 0.9;
+const arbreX = centerX - arbre.naturalWidth * echelle / 2;
+const arbreY = centerY - hauteurComposition * echelle / 2;
+const troncX = centerX - 344 * echelle;
+const troncY = arbreY + (hauteurComposition - tronc.naturalHeight) * echelle;
+
 function dessinerBuisson() {
-  ctx.beginPath();
-  ctx.arc(centerX, centerY, radius_1, 0, 2 * Math.PI, false);
-  ctx.arc(centerX - 300, centerY, radius_2, 0, 2 * Math.PI, false);
-  ctx.arc(centerX + 400, centerY, radius_2, 0, 2 * Math.PI, false);
-  ctx.arc(centerX + 200, centerY + 200, radius_1, 0, 2 * Math.PI, false);
-  ctx.arc(centerX - 250, centerY + 300, radius_2, 0, 2 * Math.PI, false);
-  ctx.arc(centerX - 500, centerY + 150, radius_2, 0, 2 * Math.PI, false);
-
-  ctx.fillStyle = 'green';
-  ctx.fill();
+  ctx.drawImage(tronc, troncX, troncY, tronc.naturalWidth * echelle, tronc.naturalHeight * echelle);
+  ctx.drawImage(arbre, arbreX, arbreY, arbre.naturalWidth * echelle, arbre.naturalHeight * echelle);
 }
-const couleur_fruit = ['#d52222', '#efc82d', '#3acd26']
 
-//class fruits
+function choisirImageFruit() {
+  const index = Math.floor(Math.random() * imagesFruits.length);
+  return imagesFruits[index];
+}
+
+function dessinerFruit(image, x, y) {
+  const hauteur = 2 * radius_3;
+  const largeur = hauteur * image.naturalWidth / image.naturalHeight;
+  ctx.drawImage(image, x - largeur / 2, y - radius_3, largeur, hauteur);
+}
+
 class fruit {
-  constructor(color, x, y) {
-    this.color = color;
+  constructor(image, x, y) {
+    this.image = image;
     this.x = x;
     this.y = y;
     this.activator = false;
   }
   draw() {
-    ctx.beginPath()
-    ctx.arc(this.x, this.y, radius_3, 0, 2 * Math.PI, false);
-    ctx.fillStyle = this.color;
-    ctx.fill();
-    ctx.beginPath()
-    ctx.strokeStyle = '#543905'
-    ctx.lineWidth = 10
-    ctx.moveTo(this.x, this.y - 10)
-    ctx.lineTo(this.x - 20, this.y - 20)
-    ctx.moveTo(this.x - 5, this.y - 10)
-    ctx.lineTo(this.x + 20, this.y - 20)
-    ctx.stroke()
+    dessinerFruit(this.image, this.x, this.y);
   }
 }
 // coordonée x et y pour les 2
 const positionsFixes = [
-  [-210, -192],
-  [-161, -259],
-  [24, -327],
-  [113, -312],
-  [225, -194],
-  [207, -114],
-  [73, 47],
-  [12, 106],
-  [-181, 248],
-  [-91, 285],
-  [98, 227],
-  [184, 267],
+  [-210, -392],
+  [-161, -459],
+  [24, -527],
+  [113, -512],
+  [225, -394],
+  [207, -314],
+  [73, -153],
+  [12, -94],
+  [-100, -60],
+  [-181, 48],
+  [-91, 85],
+  [98, 100],
+  [184, 67],
 ];
 
-const couleursFixes = positionsFixes.map(() => {
-  const index = Math.floor(Math.random() * couleur_fruit.length);
-  return couleur_fruit[index];
-});
+const imagesFixes = positionsFixes.map(choisirImageFruit);
 
-// affichage des fruits fixes
 function dessinerFruitsFixes() {
   for (const [i, [x, y]] of positionsFixes.entries()) {
-    ctx.beginPath();
-    ctx.arc(centerX + x, centerY + y, radius_3, 0, 2 * Math.PI);
-    ctx.fillStyle = couleursFixes[i];
-    ctx.fill();
-    ctx.beginPath();
-    ctx.strokeStyle = '#543905';
-    ctx.lineWidth = 10;
-    ctx.moveTo(centerX + x, centerY + y - 10);
-    ctx.lineTo(centerX + x - 20, centerY + y - 20);
-    ctx.moveTo(centerX + x - 5, centerY + y - 10);
-    ctx.lineTo(centerX + x + 20, centerY + y - 20);
-    ctx.stroke();
+    dessinerFruit(imagesFixes[i], centerX + x, centerY + y);
   }
 }
+
 const fruits_liste = [];
+const placementsOccupes = positionsFixes.map(([x, y], i) => ({
+  x: centerX + x,
+  y: centerY + y,
+  demiLargeur: radius_3 * imagesFixes[i].naturalWidth / imagesFixes[i].naturalHeight,
+}));
 
-// position qui forment buisson
-const buisson = [
-  [centerX, centerY, radius_1],
-  [centerX - 300, centerY, radius_2],
-  [centerX + 400, centerY, radius_2],
-  [centerX + 200, centerY + 200, radius_1],
-  [centerX - 250, centerY + 300, radius_2],
-  [centerX - 500, centerY + 150, radius_2],
-];
+// Le canal alpha du SVG distingue le feuillage des zones transparentes.
+const masque = document.createElement("canvas");
+masque.width = arbre.naturalWidth;
+masque.height = arbre.naturalHeight;
+const masqueCtx = masque.getContext("2d");
+masqueCtx.drawImage(arbre, 0, 0);
+const pixels = masqueCtx.getImageData(0, 0, masque.width, masque.height).data;
 
-while (fruits_liste.length < 50) {
-  //tire des coordonnée au hasar avec une marge 
-  const x = radius_3 + Math.random() * (canvas.width - 2 * radius_3);
-  const y = radius_3 + Math.random() * (canvas.height - 2 * radius_3);
+function fruitSurArbre(image, x, y) {
+  const demiLargeur = radius_3 * image.naturalWidth / image.naturalHeight;
+  const gauche = Math.floor((x - demiLargeur - arbreX) / echelle);
+  const droite = Math.ceil((x + demiLargeur - arbreX) / echelle);
+  const haut = Math.floor((y - radius_3 - arbreY) / echelle);
+  const bas = Math.ceil((y + radius_3 - arbreY) / echelle);
 
-  /////////?? détermine si les fruit rentrent dans les buissons 
-  const surLeBuisson = buisson.some(([cx, cy, rayon]) => {
-    const distance = Math.hypot(x - cx, y - cy);
-    return distance <= rayon - radius_3;
-  });
-  /////////??
+  if (gauche < 0 || haut < 0 || droite > masque.width || bas > masque.height) {
+    return false;
+  }
 
-  if (surLeBuisson) {
-    // choisi couleur 
-    const index = Math.floor(Math.random() * couleur_fruit.length);
-    const couleur = couleur_fruit[index];
-    // appel le constuctor
-    const nouveauFruit = new fruit(couleur, x, y);
-    // ajoute dans la liste 
-    fruits_liste.push(nouveauFruit);
+  for (let ligne = haut; ligne < bas; ligne++) {
+    for (let colonne = gauche; colonne < droite; colonne++) {
+      const alpha = pixels[(ligne * masque.width + colonne) * 4 + 3];
+      if (alpha < 128) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// La limite évite de bloquer si le feuillage est trop petit à l'écran.
+let essais = 0;
+while (fruits_liste.length < 50 && essais < 5000) {
+  essais++;
+  const x = arbreX + Math.random() * masque.width * echelle;
+  const y = arbreY + Math.random() * masque.height * echelle;
+  const image = choisirImageFruit();
+  const demiLargeur = radius_3 * image.naturalWidth / image.naturalHeight;
+  const chevauche = placementsOccupes.some((place) =>
+    Math.abs(x - place.x) < demiLargeur + place.demiLargeur &&
+    Math.abs(y - place.y) < 2 * radius_3
+  );
+
+  if (!chevauche && fruitSurArbre(image, x, y)) {
+    fruits_liste.push(new fruit(image, x, y));
+    placementsOccupes.push({ x, y, demiLargeur });
   }
 }
 ////////////////
