@@ -3,6 +3,14 @@ import { Spring } from "countdown-utils"
 
 const { renderer, input, math, run, finish, } = createEngine()
 const { ctx, canvas } = renderer
+
+const spring = new Spring({
+	position: -canvas.width / 2 - 500, // start position
+	target: 0,
+	frequency: 1.5, // oscillations per second (approximate)
+	halfLife: 0.1 // time until amplitude is halved
+})
+
 ///importe svg
 const tete = new Image()
 tete.src = new URL("./SVG_hotdog/tete.svg", import.meta.url).href
@@ -74,8 +82,20 @@ for (let ligne = 0; ligne < lignes; ligne++) {
 
 run(update)
 
+let timer = 0;
 //dessin pain et saucisse
-function update() {
+function update(deltaTime) {
+
+	// if (everythingisdone)
+	// timer += deltaTime;
+
+	// if (timer > 1) {
+	// 	finish()
+	// }
+
+	spring.step(deltaTime);
+	ctx.translate(spring.position, 0);
+
 	const x = canvas.width / 2 - 100
 	const y = canvas.height / 2 - 40
 	placerSVG(leg, x - 270, y - 120, 1)
