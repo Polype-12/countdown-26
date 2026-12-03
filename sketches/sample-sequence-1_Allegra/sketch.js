@@ -24,6 +24,17 @@ oignonClair.src = new URL("./SVG_hotdog/oigon clair.svg", import.meta.url).href
 const oignonFonce = new Image()
 oignonFonce.src = new URL("./SVG_hotdog/oignon foncé.svg", import.meta.url).href
 
+const oignonClair2 = new Image()
+oignonClair2.src = new URL("./SVG_hotdog/oigon clair_2.svg", import.meta.url).href
+
+const oignonFonce2 = new Image()
+oignonFonce2.src = new URL("./SVG_hotdog/oignon foncé_2.svg", import.meta.url).href
+
+const variantesOignons = [
+	{ clair: oignonClair, fonce: oignonFonce },
+	{ clair: oignonClair2, fonce: oignonFonce2 }
+]
+
 const leg = new Image()
 leg.src = new URL("./SVG_hotdog/legs.svg", import.meta.url).href
 
@@ -74,6 +85,7 @@ for (let ligne = 0; ligne < lignes; ligne++) {
 			),
 			activee: false,
 			visibleAuHasard: Math.random() < densiteOignons,
+			variante: variantesOignons[Math.floor(Math.random() * variantesOignons.length)],
 			x: (colonne + 0.5) * tailleCase + decalageX,
 			y: (ligne + 0.5) * tailleCase + decalageY
 		})
@@ -119,13 +131,14 @@ function update(deltaTime) {
 	/// ??
 	const grilleX = x - 100
 	const grilleY = y - 100
-	const demiLargeur = oignonClair.naturalWidth * echelleOignon / 2
-	const demiHauteur = oignonClair.naturalHeight * echelleOignon / 2
 	////
 	for (const oignon of oignons) {
 		if (!oignon.peutChanger && !oignon.visibleAuHasard) continue
 		const centreX = grilleX + oignon.x
 		const centreY = grilleY + oignon.y
+		const { clair, fonce } = oignon.variante
+		const demiLargeur = clair.naturalWidth * echelleOignon / 2
+		const demiHauteur = clair.naturalHeight * echelleOignon / 2
 
 		const sourisDessus = input.hasStarted()
 			&& Math.abs(input.getX() - centreX) < demiLargeur
@@ -135,7 +148,7 @@ function update(deltaTime) {
 			oignon.activee = true
 		}
 
-		const image = oignon.activee ? oignonFonce : oignonClair
+		const image = oignon.activee ? fonce : clair
 
 		placerSVG(
 			image,
