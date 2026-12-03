@@ -28,30 +28,80 @@ carre3.src = new URL("./SVG/Carre_3.svg", import.meta.url).href
 const carre4 = new Image()
 carre4.src = new URL("./SVG/Carre_4.svg", import.meta.url).href
 
-const plate = new Image()
-plate.src = new URL("./SVG/Plate.svg", import.meta.url).href
+const plate1 = new Image()
+plate1.src = new URL("./SVG/plate_1.svg", import.meta.url).href
+
+const plate2 = new Image()
+plate2.src = new URL("./SVG/plate_2.svg", import.meta.url).href
+
+const plate3 = new Image()
+plate3.src = new URL("./SVG/plate_3.svg", import.meta.url).href
+
+const couteau = new Image()
+couteau.src = new URL("./SVG/couteau.svg", import.meta.url).href
+
+const saucisse = new Image()
+saucisse.src = new URL("./SVG/saucisse.svg", import.meta.url).href
 
 //setup grille 
 const afficherGrille = true
-const lignes = 6
-const colonnes = 10
+const lignes = 7
+const colonnes = 6
 const tailleCase = 150
 
 // bicuits activables
-const biscuits = [
-  { ligne: 1, colonne: 2, image: amande1, imageActive: amande2 },
-  { ligne: 1, colonne: 3, image: carre1 },
+const casesActivables = [
+  [1, 7],
+  [1, 6],
+  [2, 8],
+  [2, 5],
+  [3, 8],
+  [3, 5],
+  [4, 8],
+  [4, 5],
+  [5, 6],
+  [5, 7],
 ]
+
+const amandes = [amande1, amande2, amande3, amande4]
+const carres = [carre1, carre2, carre3, carre4]
+const biscuits = []
+const densite = 1
+const decalageMax = 10
+
+for (let ligne = 0; ligne < lignes; ligne++) {
+  for (let colonne = 0; colonne < colonnes; colonne++) {
+    const activable = casesActivables.some(
+      ([l, c]) => l === ligne && c === colonne
+    )
+
+    if (!activable && Math.random() >= densite) continue
+
+    biscuits.push({
+      ligne,
+      colonne,
+      activable,
+      images: Math.random() < 0.5 ? amandes : carres,
+      etape: 0,
+      decalageX: (Math.random() * 2 - 1) * decalageMax,
+      decalageY: (Math.random() * 2 - 1) * decalageMax,
+    })
+  }
+}
 
 run(update)
 
 function update() {
   const x = canvas.width / 2
   const y = canvas.height / 2
-  placerSVG(plate, x, y, 1.5)
+  placerSVG(plate1, x - 1600, y - 400, 1.5)
+  placerSVG(plate2, x + 500, y - 1200, 1.5)
+  placerSVG(plate3, x, y, 2)
+  placerSVG(couteau, x + 1000, y + 200, 1.2)
+  placerSVG(saucisse, x - 1400, y - 370, 1)
   //////
-  const grilleX = x - 780
-  const grilleY = y - 450
+  const grilleX = x - 700
+  const grilleY = y - 370
 
   if (afficherGrille) {
     ctx.strokeStyle = "#777"
@@ -67,6 +117,26 @@ function update() {
         )
       }
     }
+  }
+  const ligneClic = Math.floor((input.getY() - grilleY) / tailleCase)
+  const colonneClic = Math.floor((input.getX() - grilleX) / tailleCase)
+  for (const biscuit of biscuits) {
+    const centreX = grilleX + (biscuit.colonne + 0.5) * tailleCase
+    const centreY = grilleY + (biscuit.ligne + 0.5) * tailleCase
+
+    if (input.isDown()
+      && biscuit.activable
+      && biscuit.ligne === ligneClic
+      && biscuit.colonne === colonneClic) {
+      biscuit.etape = Math.min(biscuit.etape + 1, biscuit.images.length - 1)
+    }
+    placerSVG(
+      biscuit.images[biscuit.etape],
+      centreX + biscuit.decalageX,
+      centreY + biscuit.decalageY,
+      0.77
+    )
+
   }
   ///////
 }
