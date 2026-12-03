@@ -5,6 +5,26 @@ const { renderer, input, math, run, finish, } = createEngine()
 const { ctx, canvas } = renderer
 // run(draw)
 
+const jaune1 = new Image()
+jaune1.src = new URL("./SVG_corn/jaune_1.svg", import.meta.url).href
+
+const jaune2 = new Image()
+jaune2.src = new URL("./SVG_corn/jaune_2.svg", import.meta.url).href
+
+const jaune3 = new Image()
+jaune3.src = new URL("./SVG_corn/jaune_3.svg", import.meta.url).href
+
+const rose1 = new Image()
+rose1.src = new URL("./SVG_corn/rose_1.svg", import.meta.url).href
+
+const rose2 = new Image()
+rose2.src = new URL("./SVG_corn/rose_2.svg", import.meta.url).href
+
+const rose3 = new Image()
+rose3.src = new URL("./SVG_corn/rose_3.svg", import.meta.url).href
+
+const feuille = new Image()
+feuille.src = new URL("./SVG_corn/feuille.svg", import.meta.url).href
 
 const corn = [];
 
@@ -14,27 +34,36 @@ function numero(corn, cherche) {
 }
 
 
-let couleur = ["#dba40e", "#F4B60B", "#fbca43"];
-let couleur_3 = ["#960969", "#8b0857", "#430d81"];
+const jaunes = [jaune1, jaune2, jaune3];
+const roses = [rose1, rose2, rose3];
 
 
 const casesDuDessin = [
-  //[2, 1],
-  [2, 2],
-  [2, 3],
-  [2, 3],
-  //[2, 4],
-  [3, 1],
-  [3, 4],
+  //[4, 1],
+  [4, 2],
   [4, 3],
+  [4, 3],
+  //[4, 4],
+  [5, 1],
   [5, 4],
-  [6, 4],
-  //[7, 4],
-  [7, 3],
-  [7, 2],
-  //[7, 1],
-  [6, 1],
+  [6, 3],
+  [7, 4],
+  [8, 4],
+  //[9, 4],
+  [9, 3],
+  [9, 2],
+  //[9, 1],
+  [8, 1],
 
+];
+
+const casesAMasquer = [
+  [0, 0],
+  [0, 1],
+  [0, 5],
+  [0, 4],
+  [1, 0],
+  [1, 5],
 ];
 
 // grid setup
@@ -42,30 +71,34 @@ const rows = 20;
 const cols = 6;
 const cellWidth = 50;
 const cellHeight = 50;
-const angle = 10;
 
 const offsetX = (- cols * cellWidth) / 2;
 const offsetY = (- rows * cellHeight) / 2;
 
+
+
 for (let row = 0; row < rows; row++) {
   for (let col = 0; col < cols; col++) {
+    if (casesAMasquer.some(([ligne, colonne]) => ligne === row && colonne === col)) {
+      continue;
+    }
+
     const x = col * cellWidth + offsetX;
     const y = row * cellHeight + offsetY;
-    const index = row * cols + col;
 
-    corn[index] = {
+    corn.push({
       x: x,
       y: y,
-      couleur: tirerCouleur(couleur),
+      image: tirerImage(jaunes),
       peutChanger: casesDuDessin.some(
         ([ligne, colonne]) => ligne === row && colonne === col
       ),
       activee: false,
-    };
+    });
   }
 }
 
-function tirerCouleur(liste) {
+function tirerImage(liste) {
   const index = Math.floor(Math.random() * liste.length);
   return liste[index];
 }
@@ -75,6 +108,7 @@ function draw() {
 
   const centerX = canvas.width / 2;
   const centerY = canvas.height / 2;
+
 
   for (const caseActuelle of corn) {
 
@@ -86,19 +120,24 @@ function draw() {
     const sourisDessus = input.hasStarted() && distanceToMouse < 50
 
     if (sourisDessus && caseActuelle.peutChanger && !caseActuelle.activee) {
-      caseActuelle.couleur = tirerCouleur(couleur_3);
+      caseActuelle.image = tirerImage(roses);
       caseActuelle.activee = true;
     }
 
     // drawing
-    ctx.beginPath();
-    ctx.roundRect(centerX + caseActuelle.x, centerY + caseActuelle.y, cellWidth, cellHeight, angle);
-    ctx.fillStyle = caseActuelle.couleur;
-    ctx.fill();
-    // const randomColor = Math.floor(Math.random() * couleur.length);
+    placerSVG(caseActuelle.image, objectCenterX, objectCenterY, 1);
 
   }
+  placerSVG(feuille, centerX + 35, centerY + 200, 1)
+}
 
+// foncion pur placer les svg avec paramêttres
+function placerSVG(image, x, y, scale) {
+  if (!image.complete || image.naturalWidth === 0) return;
+
+  const largeur = image.naturalWidth * scale
+  const hauteur = image.naturalHeight * scale
+  ctx.drawImage(image, x - largeur / 2, y - hauteur / 2, largeur, hauteur)
 }
 
 run(draw);
