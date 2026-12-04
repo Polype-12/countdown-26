@@ -1,25 +1,35 @@
 import { createEngine } from "countdown-engine"
 import { createSpringSettings, Spring } from "countdown-utils"
 
-const { renderer, input, math, run, finish, } = createEngine()
+const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
 
+const [sonAmbiant, ...sonsBiscuits] = await Promise.all([
+  audio.load({
+    src: new URL("./son/sonAmbiant.mp3", import.meta.url).href,
+    loop: true
+  }),
+  audio.load(new URL("./son/sonBiscuit_1.mp3", import.meta.url).href),
+  audio.load(new URL("./son/sonBiscuit_2.mp3", import.meta.url).href),
+  audio.load(new URL("./son/sonBiscuit_3.mp3", import.meta.url).href)
+])
+
 const entreeHotdog = new Spring({
-  position: canvas.width + 500,
+  position: -canvas.width - 500,
   target: 0,
   frequency: 1.2,
   halfLife: 0.25
 })
 
 const entreeCorn = new Spring({
-  position: canvas.height + 500,
+  position: canvas.width + 500,
   target: 0,
   frequency: 1.2,
   halfLife: 0.25
 })
 
 const entreeFruits = new Spring({
-  position: canvas.height + 500,
+  position: -canvas.height - 500,
   target: 0,
   frequency: 1.2,
   halfLife: 0.25
@@ -164,9 +174,28 @@ const entrees = [
   { ressort: entreeCouverts, delai: 0.8 }
 ]
 
+let timer = 0
+let ambiance
+
 run(update)
 
 function update(deltaTime) {
+  ambiance ??= sonAmbiant.play({ volume: 0.2 })
+
+  const tousEcrases = biscuits.every(biscuit =>
+    !biscuit.activable || biscuit.etape === biscuit.images.length - 1
+  )
+
+  if (tousEcrases) {
+    timer += deltaTime
+  }
+
+  if (timer >= 1) {
+    ambiance.setVolume(0)
+    finish()
+    return
+  }
+
   tempsEntree += deltaTime
 
   for (const { ressort, delai } of entrees) {
@@ -185,11 +214,11 @@ function update(deltaTime) {
 
   placerSVG(plate1, x - 1600 + decalageHotdog, y - 400, 1.5)
   placerSVG(plate2, x + 500, y - 1200 + decalageFruits, 1.5)
-  placerSVG(plate2, x + 1600, y + 300 + decalageCorn, 1.5)
+  placerSVG(plate2, x + 1600 + decalageCorn, y + 300, 1.5)
   placerSVG(plate3, x - 250, y + 165 + decalageBiscuits, 1.65)
   placerSVG(couteau, x + 600, y + 200 + decalageCouverts, 1.4)
   placerSVG(fourchette, x - 1100, y + 600 + decalageCouverts, 1.4)
-  placerSVG(corn, x + 1500, y + 400 + decalageCorn, 1.5)
+  placerSVG(corn, x + 1500 + decalageCorn, y + 400, 1.5)
   placerSVG(saucisse, x - 1600 + decalageHotdog, y - 370, 1.4)
   placerSVG(fruit1, x + 300, y - 900 + decalageFruits, 5)
   placerSVG(fruit2, x + 500, y - 800 + decalageFruits, 5)
@@ -221,9 +250,12 @@ function update(deltaTime) {
 
     if (input.isDown()
       && biscuit.activable
+      && biscuit.etape < biscuit.images.length - 1
       && biscuit.ligne === ligneClic
       && biscuit.colonne === colonneClic) {
       biscuit.etape = Math.min(biscuit.etape + 1, biscuit.images.length - 1)
+      const indexSon = Math.floor(Math.random() * sonsBiscuits.length)
+      sonsBiscuits[indexSon].play()
     }
     placerSVG(
       biscuit.images[biscuit.etape],
