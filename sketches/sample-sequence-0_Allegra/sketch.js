@@ -6,12 +6,13 @@ const { ctx, canvas } = renderer
 
 const largeurScene = 3840
 const hauteurScene = 2160
+const zoomScene = 1.1
 let sourisSceneX
 let sourisSceneY
 
 function dansCadre(dessiner) {
   return deltaTime => {
-    const echelle = Math.min(canvas.width / largeurScene, canvas.height / hauteurScene)
+    const echelle = zoomScene * Math.max(canvas.width / largeurScene, canvas.height / hauteurScene)
     if (echelle <= 0) return
 
     const margeX = (canvas.width - largeurScene * echelle) / 2
@@ -243,11 +244,11 @@ function update(deltaTime) {
 
   placerSVG(plate1, x - 1600 + decalageHotdog, y - 400, 1.5)
   placerSVG(plate2, x + 500, y - 1200 + decalageFruits, 1.5)
-  placerSVG(plate2, x + 1600 + decalageCorn, y + 300, 1.5)
+  placerSVG(plate2, x + 1828 + decalageCorn, y + 300, 1.5)
   placerSVG(plate3, x - 250, y + 165 + decalageBiscuits, 1.65)
   placerSVG(couteau, x + 600, y + 200 + decalageCouverts, 1.4)
   placerSVG(fourchette, x - 1100, y + 600 + decalageCouverts, 1.4)
-  placerSVG(corn, x + 1500 + decalageCorn, y + 400, 1.5)
+  placerSVG(corn, x + 1728 + decalageCorn, y + 400, 1.5)
   placerSVG(saucisse, x - 1600 + decalageHotdog, y - 370, 1.4)
   placerSVG(fruit1, x + 300, y - 900 + decalageFruits, 5)
   placerSVG(fruit2, x + 500, y - 800 + decalageFruits, 5)
