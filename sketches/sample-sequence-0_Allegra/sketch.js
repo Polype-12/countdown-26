@@ -4,6 +4,41 @@ import { createSpringSettings, Spring } from "countdown-utils"
 const { renderer, input, math, run, finish, } = createEngine()
 const { ctx, canvas } = renderer
 
+const entreeHotdog = new Spring({
+  position: canvas.width + 500,
+  target: 0,
+  frequency: 1.2,
+  halfLife: 0.25
+})
+
+const entreeCorn = new Spring({
+  position: canvas.height + 500,
+  target: 0,
+  frequency: 1.2,
+  halfLife: 0.25
+})
+
+const entreeFruits = new Spring({
+  position: canvas.height + 500,
+  target: 0,
+  frequency: 1.2,
+  halfLife: 0.25
+})
+
+const entreeBiscuits = new Spring({
+  position: canvas.height + 500,
+  target: 0,
+  frequency: 1.2,
+  halfLife: 0.25
+})
+
+const entreeCouverts = new Spring({
+  position: canvas.height + 500,
+  target: 0,
+  frequency: 1.2,
+  halfLife: 0.25
+})
+
 const amande1 = new Image()
 amande1.src = new URL("./SVG/Amande_1.svg", import.meta.url).href
 
@@ -118,25 +153,50 @@ for (let ligne = 0; ligne < lignes; ligne++) {
   }
 }
 
+///delais pour transitions 
+let tempsEntree = 0
+
+const entrees = [
+  { ressort: entreeHotdog, delai: 0 },
+  { ressort: entreeCorn, delai: 0.2 },
+  { ressort: entreeFruits, delai: 0.4 },
+  { ressort: entreeBiscuits, delai: 0.6 },
+  { ressort: entreeCouverts, delai: 0.8 }
+]
+
 run(update)
 
-function update() {
+function update(deltaTime) {
+  tempsEntree += deltaTime
+
+  for (const { ressort, delai } of entrees) {
+    if (tempsEntree > delai) {
+      ressort.step(Math.min(deltaTime, tempsEntree - delai))
+    }
+  }
+
   const x = canvas.width / 2
   const y = canvas.height / 2
-  placerSVG(plate1, x - 1600, y - 400, 1.5)
-  placerSVG(plate2, x + 500, y - 1200, 1.5)
-  placerSVG(plate2, x + 1600, y + 300, 1.5)
-  placerSVG(plate3, x - 250, y + 165, 1.65)
-  placerSVG(couteau, x + 600, y + 200, 1.4)
-  placerSVG(fourchette, x - 1100, y + 600, 1.4)
-  placerSVG(corn, x + 1500, y + 400, 1.5)
-  placerSVG(saucisse, x - 1600, y - 370, 1.4)
-  placerSVG(fruit1, x + 300, y - 900, 5)
-  placerSVG(fruit2, x + 500, y - 800, 5)
-  placerSVG(fruit3, x + 900, y - 900, 5)
+  const decalageHotdog = entreeHotdog.position
+  const decalageCorn = entreeCorn.position
+  const decalageFruits = entreeFruits.position
+  const decalageBiscuits = entreeBiscuits.position
+  const decalageCouverts = entreeCouverts.position
+
+  placerSVG(plate1, x - 1600 + decalageHotdog, y - 400, 1.5)
+  placerSVG(plate2, x + 500, y - 1200 + decalageFruits, 1.5)
+  placerSVG(plate2, x + 1600, y + 300 + decalageCorn, 1.5)
+  placerSVG(plate3, x - 250, y + 165 + decalageBiscuits, 1.65)
+  placerSVG(couteau, x + 600, y + 200 + decalageCouverts, 1.4)
+  placerSVG(fourchette, x - 1100, y + 600 + decalageCouverts, 1.4)
+  placerSVG(corn, x + 1500, y + 400 + decalageCorn, 1.5)
+  placerSVG(saucisse, x - 1600 + decalageHotdog, y - 370, 1.4)
+  placerSVG(fruit1, x + 300, y - 900 + decalageFruits, 5)
+  placerSVG(fruit2, x + 500, y - 800 + decalageFruits, 5)
+  placerSVG(fruit3, x + 900, y - 900 + decalageFruits, 5)
   //////
   const grilleX = x - 700
-  const grilleY = y - 370
+  const grilleY = y - 370 + decalageBiscuits
 
   if (afficherGrille) {
     ctx.strokeStyle = "#777"
