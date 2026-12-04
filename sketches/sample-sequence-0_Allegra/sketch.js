@@ -64,6 +64,12 @@ fruit2.src = new URL("./SVG/fruit_2.svg", import.meta.url).href
 const fruit3 = new Image()
 fruit3.src = new URL("./SVG/fruit_3.svg", import.meta.url).href
 
+const fourchette = new Image()
+fourchette.src = new URL("./SVG/fourchette.svg", import.meta.url).href
+
+const corn = new Image()
+corn.src = new URL("./SVG/corn.svg", import.meta.url).href
+
 //setup grille 
 const afficherGrille = false
 const lignes = 7
@@ -121,8 +127,10 @@ function update() {
   placerSVG(plate2, x + 500, y - 1200, 1.5)
   placerSVG(plate2, x + 1600, y + 300, 1.5)
   placerSVG(plate3, x - 250, y + 165, 1.65)
-  placerSVG(couteau, x + 500, y + 200, 1.2)
-  placerSVG(saucisse, x - 1400, y - 370, 1)
+  placerSVG(couteau, x + 600, y + 200, 1.4)
+  placerSVG(fourchette, x - 1100, y + 600, 1.4)
+  placerSVG(corn, x + 1500, y + 400, 1.5)
+  placerSVG(saucisse, x - 1600, y - 370, 1.4)
   placerSVG(fruit1, x + 300, y - 900, 5)
   placerSVG(fruit2, x + 500, y - 800, 5)
   placerSVG(fruit3, x + 900, y - 900, 5)
