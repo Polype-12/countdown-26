@@ -1,8 +1,9 @@
 import { createEngine } from "countdown-engine"
 import { Spring } from "countdown-utils"
 
-const { renderer, input, math, run, finish, } = createEngine()
+const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
+const sonArbre = await audio.load(new URL("./Son/sonArbre_1.mp3", import.meta.url).href)
 
 const spring = new Spring({
   position: canvas.width / 2 + 500, // start position
@@ -166,6 +167,9 @@ run((dt) => {
   if (input.isDown()) {
     // crée liste temporaire ou mettre fruit dispo
     const disponibles = fruits_liste.filter((fruit) => !fruit.activator);
+    if (disponibles.length > 0) {
+      sonArbre.play();
+    }
     // nombre de fruit qui tombent
     const nombre = 5 + Math.floor(Math.random() * 6);
 

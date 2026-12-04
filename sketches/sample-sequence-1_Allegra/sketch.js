@@ -1,8 +1,17 @@
 import { createEngine } from "countdown-engine"
 import { Spring } from "countdown-utils"
 
-const { renderer, input, math, run, finish, } = createEngine()
+const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
+
+const sonsChien = await Promise.all([
+	audio.load(new URL("./Son/sonChien_1.mp3", import.meta.url).href),
+	audio.load(new URL("./Son/sonChien_2.mp3", import.meta.url).href),
+	audio.load(new URL("./Son/sonChien_3.mp3", import.meta.url).href)
+])
+let dernierSonChien
+let pauseSon = 0
+let svgSurvole = false
 
 const spring = new Spring({
 	position: -canvas.width / 2 - 500, // start position
@@ -113,6 +122,7 @@ function update(deltaTime) {
 
 	spring.step(deltaTime);
 	ctx.translate(spring.position, 0);
+	svgSurvole = false
 
 	const x = canvas.width / 2 - 100
 	const y = canvas.height / 2 - 40
@@ -167,9 +177,29 @@ function update(deltaTime) {
 
 	placerSVG(tete, x - 120, y - 650, 1)
 
+	if (!svgSurvole) {
+		pauseSon = 0
+	} else if (!dernierSonChien?.isPlaying()) {
+		pauseSon -= deltaTime
+		if (pauseSon <= 0) {
+			const index = Math.floor(Math.random() * sonsChien.length)
+			dernierSonChien = sonsChien[index]
+			dernierSonChien.play()
+			pauseSon = 0.1 + Math.random() * 1.4
+		}
+	}
 
 }
 // foncion pur placer les svg avec paramêttres
 function placerSVG(image, x, y, scale) {
-	ctx.drawImage(image, x, y, image.naturalWidth * scale, image.naturalHeight * scale)
+	const largeur = image.naturalWidth * scale
+	const hauteur = image.naturalHeight * scale
+	ctx.drawImage(image, x, y, largeur, hauteur)
+
+	const sourisX = input.getX() - spring.position
+	const sourisY = input.getY()
+	if (input.hasStarted() && sourisX >= x && sourisX < x + largeur
+		&& sourisY >= y && sourisY < y + hauteur) {
+		svgSurvole = true
+	}
 }

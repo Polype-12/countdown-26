@@ -1,9 +1,13 @@
 import { createEngine } from "countdown-engine"
 import { Spring } from "countdown-utils"
 
-const { renderer, input, math, run, finish, } = createEngine()
+const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
 // run(draw)
+
+const sonCorn1 = await audio.load(new URL("./Son/sonCorn_1.mp3", import.meta.url).href)
+const sonCorn2 = await audio.load(new URL("./Son/sonCorn_2.mp3", import.meta.url).href)
+const sonsCorn = [sonCorn1, sonCorn2];
 
 const spring = new Spring({
   position: -canvas.width / 2 - 500, // start position
@@ -144,6 +148,7 @@ function draw(deltaTime) {
     if (sourisDessus && caseActuelle.peutChanger && !caseActuelle.activee) {
       caseActuelle.image = tirerImage(roses);
       caseActuelle.activee = true;
+      tirerImage(sonsCorn).play({ volume: 0.4 });
     }
 
     // drawing
