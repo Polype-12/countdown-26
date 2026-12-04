@@ -28,6 +28,18 @@ carre3.src = new URL("./SVG/Carre_3.svg", import.meta.url).href
 const carre4 = new Image()
 carre4.src = new URL("./SVG/Carre_4.svg", import.meta.url).href
 
+const rond1 = new Image()
+rond1.src = new URL("./SVG/Rond_1svg.svg", import.meta.url).href
+
+const rond2 = new Image()
+rond2.src = new URL("./SVG/Rond_2.svg", import.meta.url).href
+
+const rond3 = new Image()
+rond3.src = new URL("./SVG/Rond_3.svg", import.meta.url).href
+
+const rond4 = new Image()
+rond4.src = new URL("./SVG/Rond_4.svg", import.meta.url).href
+
 const plate1 = new Image()
 plate1.src = new URL("./SVG/plate_1.svg", import.meta.url).href
 
@@ -42,6 +54,15 @@ couteau.src = new URL("./SVG/couteau.svg", import.meta.url).href
 
 const saucisse = new Image()
 saucisse.src = new URL("./SVG/saucisse.svg", import.meta.url).href
+
+const fruit1 = new Image()
+fruit1.src = new URL("./SVG/fruit_1.svg", import.meta.url).href
+
+const fruit2 = new Image()
+fruit2.src = new URL("./SVG/fruit_2.svg", import.meta.url).href
+
+const fruit3 = new Image()
+fruit3.src = new URL("./SVG/fruit_3.svg", import.meta.url).href
 
 //setup grille 
 const afficherGrille = false
@@ -65,6 +86,8 @@ const casesActivables = [
 
 const amandes = [amande1, amande2, amande3, amande4]
 const carres = [carre1, carre2, carre3, carre4]
+const ronds = [rond1, rond2, rond3, rond4]
+const typesBiscuits = [amandes, carres, ronds]
 const biscuits = []
 const densite = 1
 const decalageMax = 10
@@ -81,7 +104,7 @@ for (let ligne = 0; ligne < lignes; ligne++) {
       ligne,
       colonne,
       activable,
-      images: Math.random() < 0.5 ? amandes : carres,
+      images: typesBiscuits[Math.floor(Math.random() * typesBiscuits.length)],
       etape: 0,
       decalageX: (Math.random() * 2 - 1) * decalageMax,
       decalageY: (Math.random() * 2 - 1) * decalageMax,
@@ -96,9 +119,13 @@ function update() {
   const y = canvas.height / 2
   placerSVG(plate1, x - 1600, y - 400, 1.5)
   placerSVG(plate2, x + 500, y - 1200, 1.5)
+  placerSVG(plate2, x + 1600, y + 300, 1.5)
   placerSVG(plate3, x - 250, y + 165, 1.65)
-  placerSVG(couteau, x + 1000, y + 200, 1.2)
+  placerSVG(couteau, x + 500, y + 200, 1.2)
   placerSVG(saucisse, x - 1400, y - 370, 1)
+  placerSVG(fruit1, x + 300, y - 900, 5)
+  placerSVG(fruit2, x + 500, y - 800, 5)
+  placerSVG(fruit3, x + 900, y - 900, 5)
   //////
   const grilleX = x - 700
   const grilleY = y - 370

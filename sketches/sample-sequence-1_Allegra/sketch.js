@@ -7,8 +7,8 @@ const { ctx, canvas } = renderer
 const spring = new Spring({
 	position: -canvas.width / 2 - 500, // start position
 	target: 0,
-	frequency: 1.5, // oscillations per second (approximate)
-	halfLife: 0.1 // time until amplitude is halved
+	frequency: 1.2, // oscillations per second (approximate)
+	halfLife: 0.25 // time until amplitude is halved
 })
 
 ///importe svg
@@ -95,15 +95,21 @@ for (let ligne = 0; ligne < lignes; ligne++) {
 run(update)
 
 let timer = 0;
+
 //dessin pain et saucisse
 function update(deltaTime) {
 
-	// if (everythingisdone)
-	// timer += deltaTime;
+	//timmer pour transition
+	const tousActives = oignons.every(oignon => !oignon.peutChanger || oignon.activee)
 
-	// if (timer > 1) {
-	// 	finish()
-	// }
+	if (tousActives) {
+		timer += deltaTime
+	}
+
+	if (timer >= 1) {
+		finish()
+		return
+	}
 
 	spring.step(deltaTime);
 	ctx.translate(spring.position, 0);

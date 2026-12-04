@@ -5,6 +5,13 @@ const { renderer, input, math, run, finish, } = createEngine()
 const { ctx, canvas } = renderer
 // run(draw)
 
+const spring = new Spring({
+  position: -canvas.width / 2 - 500, // start position
+  target: 0,
+  frequency: 1.2, // oscillations per second (approximate)
+  halfLife: 0.25 // time until amplitude is halved
+})
+
 const jaune1 = new Image()
 jaune1.src = new URL("./SVG_corn/jaune_1.svg", import.meta.url).href
 
@@ -103,10 +110,25 @@ function tirerImage(liste) {
   return liste[index];
 }
 
-// draws every frame
-function draw() {
+let timer = 0;
 
-  const centerX = canvas.width / 2;
+// draws every frame
+function draw(deltaTime) {
+  //timmer pour transition
+  const tousActives = corn.every(caseActuelle => !caseActuelle.peutChanger || caseActuelle.activee)
+
+  if (tousActives) {
+    timer += deltaTime
+  }
+
+  if (timer >= 1) {
+    finish()
+    return
+  }
+
+
+  spring.step(deltaTime);
+  const centerX = canvas.width / 2 + spring.position;
   const centerY = canvas.height / 2;
 
 

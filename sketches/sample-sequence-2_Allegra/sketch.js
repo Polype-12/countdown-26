@@ -4,6 +4,13 @@ import { Spring } from "countdown-utils"
 const { renderer, input, math, run, finish, } = createEngine()
 const { ctx, canvas } = renderer
 
+const spring = new Spring({
+  position: canvas.width / 2 + 500, // start position
+  target: 0,
+  frequency: 1.2, // oscillations per second (approximate)
+  halfLife: 0.25 // time until amplitude is halved
+})
+
 const arbre = new Image()
 arbre.src = new URL("./SVG_fruit/arbre.svg", import.meta.url).href
 
@@ -35,7 +42,7 @@ const troncX = centerX - 344 * echelle;
 const troncY = arbreY + (hauteurComposition - tronc.naturalHeight) * echelle;
 
 function dessinerBuisson() {
-  ctx.drawImage(tronc, troncX, troncY, tronc.naturalWidth * echelle, tronc.naturalHeight * echelle);
+  ctx.drawImage(tronc, troncX, troncY, tronc.naturalWidth * echelle, canvas.height - troncY);
   ctx.drawImage(arbre, arbreX, arbreY, arbre.naturalWidth * echelle, arbre.naturalHeight * echelle);
 }
 
@@ -142,7 +149,20 @@ while (fruits_liste.length < 50 && essais < 5000) {
   }
 }
 ////////////////
+let timer = 0;
 run((dt) => {
+  //timmer pour transition
+  const tousActives = fruits_liste.every(fruit => fruit.activator && fruit.y - radius_3 >= canvas.height)
+
+  if (tousActives) {
+    timer += dt
+  }
+
+  if (timer >= 1) {
+    finish()
+    return
+  }
+
   if (input.isDown()) {
     // crée liste temporaire ou mettre fruit dispo
     const disponibles = fruits_liste.filter((fruit) => !fruit.activator);
@@ -157,6 +177,9 @@ run((dt) => {
   }
   //////////////
   // redsessinent a chaque frame sinon disparait 
+  spring.step(dt);
+  ctx.save();
+  ctx.translate(spring.position, 0);
   dessinerBuisson();
   dessinerFruitsFixes();
 
@@ -169,5 +192,6 @@ run((dt) => {
       unFruit.draw();
     }
   }
+  ctx.restore();
 });
 
