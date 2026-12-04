@@ -4,6 +4,35 @@ import { createSpringSettings, Spring } from "countdown-utils"
 const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
 
+const largeurScene = 3840
+const hauteurScene = 2160
+let sourisSceneX
+let sourisSceneY
+
+function dansCadre(dessiner) {
+  return deltaTime => {
+    const echelle = Math.min(canvas.width / largeurScene, canvas.height / hauteurScene)
+    if (echelle <= 0) return
+
+    const margeX = (canvas.width - largeurScene * echelle) / 2
+    const margeY = (canvas.height - hauteurScene * echelle) / 2
+    const x = (input.getX() - margeX) / echelle
+    const y = (input.getY() - margeY) / echelle
+    const dansScene = x >= 0 && x < largeurScene && y >= 0 && y < hauteurScene
+    sourisSceneX = dansScene ? x : NaN
+    sourisSceneY = dansScene ? y : NaN
+
+    ctx.save()
+    ctx.setTransform(echelle, 0, 0, echelle, margeX, margeY)
+    ctx.beginPath()
+    ctx.rect(0, 0, largeurScene, hauteurScene)
+    ctx.clip()
+    ctx.beginPath()
+    dessiner(deltaTime)
+    ctx.restore()
+  }
+}
+
 const [sonAmbiant, ...sonsBiscuits] = await Promise.all([
   audio.load({
     src: new URL("./son/sonAmbiant.mp3", import.meta.url).href,
@@ -15,35 +44,35 @@ const [sonAmbiant, ...sonsBiscuits] = await Promise.all([
 ])
 
 const entreeHotdog = new Spring({
-  position: -canvas.width - 500,
+  position: -largeurScene - 500,
   target: 0,
   frequency: 1.2,
   halfLife: 0.25
 })
 
 const entreeCorn = new Spring({
-  position: canvas.width + 500,
+  position: largeurScene + 500,
   target: 0,
   frequency: 1.2,
   halfLife: 0.25
 })
 
 const entreeFruits = new Spring({
-  position: -canvas.height - 500,
+  position: -hauteurScene - 500,
   target: 0,
   frequency: 1.2,
   halfLife: 0.25
 })
 
 const entreeBiscuits = new Spring({
-  position: canvas.height + 500,
+  position: hauteurScene + 500,
   target: 0,
   frequency: 1.2,
   halfLife: 0.25
 })
 
 const entreeCouverts = new Spring({
-  position: canvas.height + 500,
+  position: hauteurScene + 500,
   target: 0,
   frequency: 1.2,
   halfLife: 0.25
@@ -177,7 +206,7 @@ const entrees = [
 let timer = 0
 let ambiance
 
-run(update)
+run(dansCadre(update))
 
 function update(deltaTime) {
   ambiance ??= sonAmbiant.play({ volume: 0.2 })
@@ -204,8 +233,8 @@ function update(deltaTime) {
     }
   }
 
-  const x = canvas.width / 2
-  const y = canvas.height / 2
+  const x = largeurScene / 2
+  const y = hauteurScene / 2
   const decalageHotdog = entreeHotdog.position
   const decalageCorn = entreeCorn.position
   const decalageFruits = entreeFruits.position
@@ -242,8 +271,8 @@ function update(deltaTime) {
       }
     }
   }
-  const ligneClic = Math.floor((input.getY() - grilleY) / tailleCase)
-  const colonneClic = Math.floor((input.getX() - grilleX) / tailleCase)
+  const ligneClic = Math.floor((sourisSceneY - grilleY) / tailleCase)
+  const colonneClic = Math.floor((sourisSceneX - grilleX) / tailleCase)
   for (const biscuit of biscuits) {
     const centreX = grilleX + (biscuit.colonne + 0.5) * tailleCase
     const centreY = grilleY + (biscuit.ligne + 0.5) * tailleCase

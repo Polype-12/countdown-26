@@ -4,6 +4,35 @@ import { Spring } from "countdown-utils"
 const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
 
+const largeurScene = 3840
+const hauteurScene = 2160
+let sourisSceneX
+let sourisSceneY
+
+function dansCadre(dessiner) {
+  return deltaTime => {
+    const echelle = Math.min(canvas.width / largeurScene, canvas.height / hauteurScene)
+    if (echelle <= 0) return
+
+    const margeX = (canvas.width - largeurScene * echelle) / 2
+    const margeY = (canvas.height - hauteurScene * echelle) / 2
+    const x = (input.getX() - margeX) / echelle
+    const y = (input.getY() - margeY) / echelle
+    const dansScene = x >= 0 && x < largeurScene && y >= 0 && y < hauteurScene
+    sourisSceneX = dansScene ? x : NaN
+    sourisSceneY = dansScene ? y : NaN
+
+    ctx.save()
+    ctx.setTransform(echelle, 0, 0, echelle, margeX, margeY)
+    ctx.beginPath()
+    ctx.rect(0, 0, largeurScene, hauteurScene)
+    ctx.clip()
+    ctx.beginPath()
+    dessiner(deltaTime)
+    ctx.restore()
+  }
+}
+
 const sonsChien = await Promise.all([
 	audio.load(new URL("./Son/sonChien_1.mp3", import.meta.url).href),
 	audio.load(new URL("./Son/sonChien_2.mp3", import.meta.url).href),
@@ -14,7 +43,7 @@ let pauseSon = 0
 let svgSurvole = false
 
 const spring = new Spring({
-	position: -canvas.width / 2 - 500, // start position
+	position: -largeurScene / 2 - 500, // start position
 	target: 0,
 	frequency: 1.2, // oscillations per second (approximate)
 	halfLife: 0.25 // time until amplitude is halved
@@ -101,7 +130,7 @@ for (let ligne = 0; ligne < lignes; ligne++) {
 	}
 }
 
-run(update)
+run(dansCadre(update))
 
 let timer = 0;
 
@@ -124,8 +153,8 @@ function update(deltaTime) {
 	ctx.translate(spring.position, 0);
 	svgSurvole = false
 
-	const x = canvas.width / 2 - 100
-	const y = canvas.height / 2 - 40
+	const x = largeurScene / 2 - 100
+	const y = hauteurScene / 2 - 40
 	placerSVG(leg, x - 270, y - 120, 1)
 	//pain
 	placerSVG(pain, x - 200, y - 300, 1)
@@ -157,8 +186,8 @@ function update(deltaTime) {
 		const demiHauteur = clair.naturalHeight * echelleOignon / 2
 
 		const sourisDessus = input.hasStarted()
-			&& Math.abs(input.getX() - centreX) < demiLargeur
-			&& Math.abs(input.getY() - centreY) < demiHauteur
+			&& Math.abs(sourisSceneX - spring.position - centreX) < demiLargeur
+			&& Math.abs(sourisSceneY - centreY) < demiHauteur
 
 		if (sourisDessus && oignon.peutChanger) {
 			oignon.activee = true
@@ -196,8 +225,8 @@ function placerSVG(image, x, y, scale) {
 	const hauteur = image.naturalHeight * scale
 	ctx.drawImage(image, x, y, largeur, hauteur)
 
-	const sourisX = input.getX() - spring.position
-	const sourisY = input.getY()
+	const sourisX = sourisSceneX - spring.position
+	const sourisY = sourisSceneY
 	if (input.hasStarted() && sourisX >= x && sourisX < x + largeur
 		&& sourisY >= y && sourisY < y + hauteur) {
 		svgSurvole = true

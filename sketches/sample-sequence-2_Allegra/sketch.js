@@ -3,10 +3,39 @@ import { Spring } from "countdown-utils"
 
 const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
+
+const largeurScene = 3840
+const hauteurScene = 2160
+let sourisSceneX
+let sourisSceneY
+
+function dansCadre(dessiner) {
+  return deltaTime => {
+    const echelle = Math.min(canvas.width / largeurScene, canvas.height / hauteurScene)
+    if (echelle <= 0) return
+
+    const margeX = (canvas.width - largeurScene * echelle) / 2
+    const margeY = (canvas.height - hauteurScene * echelle) / 2
+    const x = (input.getX() - margeX) / echelle
+    const y = (input.getY() - margeY) / echelle
+    const dansScene = x >= 0 && x < largeurScene && y >= 0 && y < hauteurScene
+    sourisSceneX = dansScene ? x : NaN
+    sourisSceneY = dansScene ? y : NaN
+
+    ctx.save()
+    ctx.setTransform(echelle, 0, 0, echelle, margeX, margeY)
+    ctx.beginPath()
+    ctx.rect(0, 0, largeurScene, hauteurScene)
+    ctx.clip()
+    ctx.beginPath()
+    dessiner(deltaTime)
+    ctx.restore()
+  }
+}
 const sonArbre = await audio.load(new URL("./Son/sonArbre_1.mp3", import.meta.url).href)
 
 const spring = new Spring({
-  position: canvas.width / 2 + 500, // start position
+  position: largeurScene / 2 + 500, // start position
   target: 0,
   frequency: 1.2, // oscillations per second (approximate)
   halfLife: 0.25 // time until amplitude is halved
@@ -30,20 +59,20 @@ fruit3.src = new URL("./SVG_fruit/fruit_3.svg", import.meta.url).href
 const imagesFruits = [fruit1, fruit2, fruit3];
 await Promise.all([arbre, tronc, ...imagesFruits].map((image) => image.decode()));
 
-const centerX = canvas.width / 2;
-const centerY = canvas.height / 2;
+const centerX = largeurScene / 2;
+const centerY = hauteurScene / 2;
 const radius_3 = 40;
 
 // Le feuillage et le tronc partagent la même échelle.
 const hauteurComposition = 960;
-const echelle = Math.min(canvas.width / arbre.naturalWidth, canvas.height / hauteurComposition) * 0.9;
+const echelle = Math.min(largeurScene / arbre.naturalWidth, hauteurScene / hauteurComposition) * 0.9;
 const arbreX = centerX - arbre.naturalWidth * echelle / 2;
 const arbreY = centerY - hauteurComposition * echelle / 2;
 const troncX = centerX - 344 * echelle;
 const troncY = arbreY + (hauteurComposition - tronc.naturalHeight) * echelle;
 
 function dessinerBuisson() {
-  ctx.drawImage(tronc, troncX, troncY, tronc.naturalWidth * echelle, canvas.height - troncY);
+  ctx.drawImage(tronc, troncX, troncY, tronc.naturalWidth * echelle, hauteurScene - troncY);
   ctx.drawImage(arbre, arbreX, arbreY, arbre.naturalWidth * echelle, arbre.naturalHeight * echelle);
 }
 
@@ -151,9 +180,11 @@ while (fruits_liste.length < 50 && essais < 5000) {
 }
 ////////////////
 let timer = 0;
-run((dt) => {
+run(dansCadre(update))
+
+function update(dt) {
   //timmer pour transition
-  const tousActives = fruits_liste.every(fruit => fruit.activator && fruit.y - radius_3 >= canvas.height)
+  const tousActives = fruits_liste.every(fruit => fruit.activator && fruit.y - radius_3 >= hauteurScene)
 
   if (tousActives) {
     timer += dt
@@ -164,7 +195,7 @@ run((dt) => {
     return
   }
 
-  if (input.isDown()) {
+  if (input.isDown() && Number.isFinite(sourisSceneX)) {
     // crée liste temporaire ou mettre fruit dispo
     const disponibles = fruits_liste.filter((fruit) => !fruit.activator);
     if (disponibles.length > 0) {
@@ -192,10 +223,10 @@ run((dt) => {
       unFruit.y += 1000 * dt;
     }
 
-    if (unFruit.y - radius_3 < canvas.height) {
+    if (unFruit.y - radius_3 < hauteurScene) {
       unFruit.draw();
     }
   }
   ctx.restore();
-});
+}
 
