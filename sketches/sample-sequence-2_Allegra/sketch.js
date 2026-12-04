@@ -94,8 +94,8 @@ class fruit {
     this.y = y;
     this.activator = false;
   }
-  draw() {
-    dessinerFruit(this.image, this.x, this.y);
+  draw(decalageX) {
+    dessinerFruit(this.image, this.x + decalageX, this.y);
   }
 }
 // coordonée x et y pour les 2
@@ -180,6 +180,8 @@ while (fruits_liste.length < 50 && essais < 5000) {
 }
 ////////////////
 let timer = 0;
+const dureeSecousse = 0.25;
+let tempsSecousse = 0;
 run(dansCadre(update))
 
 function update(dt) {
@@ -195,11 +197,13 @@ function update(dt) {
     return
   }
 
+  tempsSecousse = Math.max(0, tempsSecousse - dt);
   if (input.isDown() && Number.isFinite(sourisSceneX)) {
     // crée liste temporaire ou mettre fruit dispo
     const disponibles = fruits_liste.filter((fruit) => !fruit.activator);
     if (disponibles.length > 0) {
       sonArbre.play();
+      tempsSecousse = dureeSecousse;
     }
     // nombre de fruit qui tombent
     const nombre = 5 + Math.floor(Math.random() * 6);
@@ -213,10 +217,15 @@ function update(dt) {
   //////////////
   // redsessinent a chaque frame sinon disparait 
   spring.step(dt);
+  const progressionSecousse = tempsSecousse / dureeSecousse;
+  const secousse = Math.sin(progressionSecousse * 4 * Math.PI) * progressionSecousse * 16;
   ctx.save();
   ctx.translate(spring.position, 0);
+  ctx.save();
+  ctx.translate(secousse, 0);
   dessinerBuisson();
   dessinerFruitsFixes();
+  ctx.restore();
 
   for (const unFruit of fruits_liste) {
     if (unFruit.activator) {
@@ -224,7 +233,7 @@ function update(dt) {
     }
 
     if (unFruit.y - radius_3 < hauteurScene) {
-      unFruit.draw();
+      unFruit.draw(unFruit.activator ? 0 : secousse);
     }
   }
   ctx.restore();
